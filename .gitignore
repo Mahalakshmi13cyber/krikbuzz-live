@@ -1,0 +1,19 @@
+node_modules
+client/node_modules
+client/dist
+server/dist
+.env
+*.log
+
+# Home-directory & VM system files
+.android/
+.bash_logout
+.bashrc
+.cache/
+.gemini/
+.gitconfig
+.gradle/
+.local/
+.npm/
+.profile
+upload/

@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  fan
+  admin
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  name         String
+  passwordHash String
+  role         Role          @default(fan)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  predictions  Prediction[]
+  chatMessages ChatMessage[]
+}
+
+model Match {
+  id           String        @id
+  title        String
+  teamA        String
+  teamB        String
+  status       String        @default("live")
+  oversLimit   Int           @default(2)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  balls        Ball[]
+  predictions  Prediction[]
+  scoredOvers  ScoredOver[]
+  chatMessages ChatMessage[]
+}
+
+model Ball {
+  id           String   @id @default(uuid())
+  matchId      String
+  match        Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  seq          Int
+  loopNumber   Int      @default(1)
+  innings      Int      @default(1)
+  battingTeam  String
+  bowlingTeam  String
+  runs         Int      @default(0)
+  extras       Int      @default(0)
+  extraType    String?
+  isWicket     Boolean  @default(false)
+  wicketType   String?
+  isInningsEnd Boolean  @default(false)
+  batter       String
+  bowler       String
+  commentary   String
+  createdAt    DateTime @default(now())
+
+  @@unique([matchId, seq])
+  @@index([matchId, seq])
+}
+
+model Prediction {
+  id            String    @id @default(uuid())
+  matchId       String
+  match         Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  loopNumber    Int       @default(1)
+  innings       Int       @default(1)
+  overNumber    Int
+  bucket        String
+  pointsAwarded Int?
+  scoredAt      DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@unique([matchId, loopNumber, innings, overNumber, userId])
+  @@index([matchId, loopNumber, innings, overNumber])
+}
+
+model ScoredOver {
+  id         String   @id @default(uuid())
+  matchId    String
+  match      Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  loopNumber Int
+  innings    Int
+  overNumber Int
+  actualRuns Int
+  bucket     String
+  scoredAt   DateTime @default(now())
+
+  @@unique([matchId, loopNumber, innings, overNumber])
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userName  String
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([matchId, createdAt])
+}

@@ -2,6 +2,8 @@
 
 A real-time, mobile-first cricket match centre with live ball-by-ball WebSocket streaming, gap-free reconnect catch-up, over-runs predictions, moderated fan chat, async AI commentary, DB-grounded Q&A, and an installable offline-capable PWA.
 
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for a detailed walkthrough of the data model, WebSocket replay, prediction locking/scoring, moderation, AI number-guardrails, and scaling limits.
+
 ---
 
 ## Architecture
